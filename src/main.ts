@@ -1,5 +1,5 @@
 import { CATALOGUE } from "./catalogue";
-import { ajouterAuPanier, quantiteDans } from "./panier";
+import { ajouterAuPanier, changerQuantite, quantiteDans } from "./panier";
 import type { LignePanier } from "./types";
 
 let panier: LignePanier[] = [];
@@ -58,21 +58,45 @@ function afficherPanier() {
   for (const ligne of panier) {
     total += ligne.quantite;
     const li = document.createElement("li");
-    li.textContent = `${ligne.produit.nom} x ${ligne.quantite}`;
+
+    const nom = document.createElement("span");
+    nom.textContent = `${ligne.produit.nom} - ${ligne.produit.prix * ligne.quantite} FCFA `;
+
+    const moins = document.createElement("button");
+    moins.textContent = "-";
+    moins.addEventListener("click", () => {
+      panier = changerQuantite(panier, ligne.produit.id, -1);
+      afficherPanier();
+      afficherProduits();
+    });
+
+    const quantite = document.createElement("span");
+    quantite.textContent = ` ${ligne.quantite} `;
+
+    const plus = document.createElement("button");
+    plus.textContent = "+";
+    // + grisé quand stock atteint
+    plus.disabled = ligne.quantite >= ligne.produit.stock;
+    plus.addEventListener("click", () => {
+      panier = changerQuantite(panier, ligne.produit.id, 1);
+      afficherPanier();
+      afficherProduits();
+    });
+
+    const retirer = document.createElement("button");
+    retirer.textContent = "Retirer";
+    retirer.addEventListener("click", () => {
+      panier = panier.filter((l) => l.produit.id !== ligne.produit.id);
+      afficherPanier();
+      afficherProduits();
+    });
+
+    li.append(nom, moins, quantite, plus, retirer);
     listePanier.appendChild(li);
   }
   compteur.textContent = String(total);
   panierVide.hidden = panier.length !== 0;
   viderBouton.disabled = panier.length === 0;
 }
-
-viderBouton.addEventListener("click", () => {
-  if (confirm("Voulez-vous vraiment vider le panier ?")) {
-    panier = [];
-    afficherPanier();
-    afficherProduits();
-  }
-});
-
 afficherProduits();
 afficherPanier();
