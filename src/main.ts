@@ -1,18 +1,35 @@
 import { CATALOGUE } from "./catalogue";
 import { ajouterAuPanier, changerQuantite, quantiteDans } from "./panier";
-import type { LignePanier } from "./types";
+import { trierProduits, estTri } from "./outil";
+import type { LignePanier, Tri } from "./types";
 
 let panier: LignePanier[] = [];
+let triActuel: Tri = "aucun";
 
 const listeProduits = document.getElementById("liste-produits") as HTMLDivElement;
 const listePanier = document.getElementById("liste-panier") as HTMLUListElement;
 const compteur = document.getElementById("compteur") as HTMLSpanElement;
 const panierVide = document.getElementById("panier-vide") as HTMLParagraphElement;
 const viderBouton = document.getElementById("vider-panier") as HTMLButtonElement;
+const selectTri = document.getElementById("tri") as HTMLSelectElement;
+
+selectTri.addEventListener("change", () => {
+  if (estTri(selectTri.value)) {
+    triActuel = selectTri.value;
+    afficherProduits();
+  }
+});
+
+viderBouton.addEventListener("click", () => {
+  panier = [];
+  afficherPanier();
+  afficherProduits();
+});
 
 function afficherProduits() {
   listeProduits.innerHTML = "";
-  for (const produit of CATALOGUE) {
+  const produitsTries = trierProduits(CATALOGUE, triActuel);
+  for (const produit of produitsTries) {
     const deja = quantiteDans(panier, produit.id);
     const reste = produit.stock - deja;
 
@@ -44,7 +61,7 @@ function afficherProduits() {
     bouton.addEventListener("click", () => {
       panier = ajouterAuPanier(panier, produit);
       afficherPanier();
-      afficherProduits(); // ÉTAPE 12 point 4 : on réaffiche le catalogue aussi !
+      afficherProduits();
     });
 
     div.appendChild(bouton);
@@ -75,7 +92,6 @@ function afficherPanier() {
 
     const plus = document.createElement("button");
     plus.textContent = "+";
-    // + grisé quand stock atteint
     plus.disabled = ligne.quantite >= ligne.produit.stock;
     plus.addEventListener("click", () => {
       panier = changerQuantite(panier, ligne.produit.id, 1);
