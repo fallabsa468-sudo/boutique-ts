@@ -1,10 +1,11 @@
 import { CATALOGUE } from "./catalogue";
-import { ajouterAuPanier, changerQuantite, quantiteDans } from "./panier";
+import { ajouterAuPanier, changerQuantite, quantiteDans, resumeCommande, codeValide } from "./panier";
 import { trierProduits, estTri } from "./outil";
 import type { LignePanier, Tri } from "./types";
 
 let panier: LignePanier[] = [];
 let triActuel: Tri = "aucun";
+let codePromo = "";
 
 const listeProduits = document.getElementById("liste-produits") as HTMLDivElement;
 const listePanier = document.getElementById("liste-panier") as HTMLUListElement;
@@ -12,6 +13,13 @@ const compteur = document.getElementById("compteur") as HTMLSpanElement;
 const panierVide = document.getElementById("panier-vide") as HTMLParagraphElement;
 const viderBouton = document.getElementById("vider-panier") as HTMLButtonElement;
 const selectTri = document.getElementById("tri") as HTMLSelectElement;
+const formPromo = document.getElementById("form-promo") as HTMLFormElement;
+const inputPromo = document.getElementById("code-promo") as HTMLInputElement;
+const messagePromo = document.getElementById("message-promo") as HTMLParagraphElement;
+const sousTotalEl = document.getElementById("sous-total") as HTMLSpanElement;
+const remiseEl = document.getElementById("remise") as HTMLSpanElement;
+const livraisonEl = document.getElementById("livraison") as HTMLSpanElement;
+const totalEl = document.getElementById("total") as HTMLSpanElement;
 
 selectTri.addEventListener("change", () => {
   if (estTri(selectTri.value)) {
@@ -24,6 +32,17 @@ viderBouton.addEventListener("click", () => {
   panier = [];
   afficherPanier();
   afficherProduits();
+});
+
+formPromo.addEventListener("submit", (e) => {
+  e.preventDefault();
+  codePromo = inputPromo.value;
+  if (codeValide(codePromo)) {
+    messagePromo.textContent = "Code TERANGA10 appliqué : 10 % de remise.";
+  } else {
+    messagePromo.textContent = "Code inconnu.";
+  }
+  afficherPanier();
 });
 
 function afficherProduits() {
@@ -113,6 +132,12 @@ function afficherPanier() {
   compteur.textContent = String(total);
   panierVide.hidden = panier.length !== 0;
   viderBouton.disabled = panier.length === 0;
+
+  const resume = resumeCommande(panier, codePromo);
+  sousTotalEl.textContent = String(resume.sousTotal);
+  remiseEl.textContent = String(resume.remise);
+  livraisonEl.textContent = resume.livraison === 0 ? "Offerte" : `${resume.livraison} FCFA`;
+  totalEl.textContent = String(resume.total);
 }
 afficherProduits();
 afficherPanier();

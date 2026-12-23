@@ -24,6 +24,20 @@
     <button id="vider-panier">Vider le panier</button>
   </div>
 
+  <form id="form-promo">
+    <label for="code-promo">Code promo :</label>
+    <input id="code-promo" type="text" placeholder="Ex: TERANGA10">
+    <button type="submit">Appliquer</button>
+  </form>
+  <p id="message-promo"></p>
+  
+
+  <h3>Résumé</h3>
+  <p>Sous-total : <span id="sous-total">0</span> FCFA</p>
+  <p>Remise : <span id="remise">0</span> FCFA</p>
+  <p>Livraison : <span id="livraison">Offerte</span></p>
+  <p><strong>Total : <span id="total">0</span> FCFA</strong></p>
+
   <script type="module" src="/src/main.ts"></script>
 </body>
 </html>

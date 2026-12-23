@@ -29,3 +29,29 @@ export function changerQuantite(panier: LignePanier[], idProduit: number, ecart:
     })
     .filter((ligne) => ligne.quantite > 0);
 }
+export const CODE_PROMO = "TERANGA10";
+export const SEUIL_LIVRAISON_OFFERTE = 30000;
+export const FRAIS_LIVRAISON = 2000;
+export const TAUX_REMISE = 0.10;
+
+export function codeValide(code: string): boolean {
+  return code.trim().toUpperCase() === CODE_PROMO;
+}
+
+export function resumeCommande(panier: LignePanier[], code: string): Resume {
+  const sousTotal = panier.reduce((total, ligne) => total + ligne.produit.prix * ligne.quantite, 0);
+  const remise = codeValide(code) ? Math.round(sousTotal * TAUX_REMISE) : 0;
+  const apresRemise = sousTotal - remise;
+
+  let livraison = 0;
+  if (panier.length === 0) {
+    livraison = 0;
+  } else if (apresRemise >= SEUIL_LIVRAISON_OFFERTE) {
+    livraison = 0;
+  } else {
+    livraison = FRAIS_LIVRAISON;
+  }
+
+  const total = apresRemise + livraison;
+  return { sousTotal, remise, livraison, total };
+}
