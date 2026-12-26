@@ -1,9 +1,12 @@
 import { CATALOGUE } from "./catalogue";
 import { ajouterAuPanier, changerQuantite, quantiteDans, resumeCommande, codeValide } from "./panier";
-import { trierProduits, estTri } from "./outil";
+import { trierProduits, estTri, panierVersTexte, texteVersPanier } from "./outil";
 import type { LignePanier, Tri } from "./types";
 
-let panier: LignePanier[] = [];
+let panier: LignePanier[] = texteVersPanier(
+  localStorage.getItem("boutique-panier"),
+  CATALOGUE
+);
 let triActuel: Tri = "aucun";
 let codePromo = "";
 
@@ -89,6 +92,8 @@ function afficherProduits() {
 }
 
 function afficherPanier() {
+  localStorage.setItem("boutique-panier", panierVersTexte(panier));
+
   listePanier.innerHTML = "";
   let total = 0;
   for (const ligne of panier) {
