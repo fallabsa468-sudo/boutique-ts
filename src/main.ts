@@ -9,6 +9,8 @@ let panier: LignePanier[] = texteVersPanier(
 );
 let triActuel: Tri = "aucun";
 let codePromo = "";
+let recherche = "";
+let categorie = "toutes";
 
 const listeProduits = document.getElementById("liste-produits") as HTMLDivElement;
 const listePanier = document.getElementById("liste-panier") as HTMLUListElement;
@@ -16,6 +18,8 @@ const compteur = document.getElementById("compteur") as HTMLSpanElement;
 const panierVide = document.getElementById("panier-vide") as HTMLParagraphElement;
 const viderBouton = document.getElementById("vider-panier") as HTMLButtonElement;
 const selectTri = document.getElementById("tri") as HTMLSelectElement;
+const inputRecherche = document.getElementById("recherche") as HTMLInputElement;
+const selectCategorie = document.getElementById("categorie") as HTMLSelectElement;
 const formPromo = document.getElementById("form-promo") as HTMLFormElement;
 const inputPromo = document.getElementById("code-promo") as HTMLInputElement;
 const messagePromo = document.getElementById("message-promo") as HTMLParagraphElement;
@@ -29,6 +33,16 @@ selectTri.addEventListener("change", () => {
     triActuel = selectTri.value;
     afficherProduits();
   }
+});
+
+inputRecherche.addEventListener("input", () => {
+  recherche = inputRecherche.value;
+  afficherProduits();
+});
+
+selectCategorie.addEventListener("change", () => {
+  categorie = selectCategorie.value;
+  afficherProduits();
 });
 
 viderBouton.addEventListener("click", () => {
@@ -50,7 +64,12 @@ formPromo.addEventListener("submit", (e) => {
 
 function afficherProduits() {
   listeProduits.innerHTML = "";
-  const produitsTries = trierProduits(CATALOGUE, triActuel);
+  const produitsFiltres = CATALOGUE.filter((produit) => {
+    const okRecherche = produit.nom.toLowerCase().includes(recherche.trim().toLowerCase());
+    const okCategorie = categorie === "toutes" || produit.categorie === categorie;
+    return okRecherche && okCategorie;
+  });
+  const produitsTries = trierProduits(produitsFiltres, triActuel);
   for (const produit of produitsTries) {
     const deja = quantiteDans(panier, produit.id);
     const reste = produit.stock - deja;
@@ -75,7 +94,7 @@ function afficherProduits() {
       texteStock = `En stock : ${reste}`;
     }
 
-    div.innerHTML = `<p>${produit.nom} - ${produit.prix} FCFA</p><p>${texteStock}</p>`;
+    div.innerHTML = `<p>${produit.nom} - ${produit.prix} FCFA - ${produit.categorie}</p><p>${texteStock}</p>`;
 
     const bouton = document.createElement("button");
     bouton.textContent = texteBouton;

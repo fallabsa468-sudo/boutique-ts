@@ -8,6 +8,15 @@
   <h1>Ma Boutique</h1>
 
   <h2>Produits</h2>
+  <label for="recherche">Rechercher :</label>
+  <input id="recherche" type="text" placeholder="Ex: wax">
+  <label for="categorie">Catégorie :</label>
+  <select id="categorie">
+    <option value="toutes">Toutes</option>
+    <option value="Accessoires">Accessoires</option>
+    <option value="Chaussures">Chaussures</option>
+    <option value="Vêtements">Vêtements</option>
+  </select>
   <label for="tri">Trier par :</label>
   <select id="tri">
     <option value="aucun">Ordre du catalogue</option>
@@ -30,7 +39,6 @@
     <button type="submit">Appliquer</button>
   </form>
   <p id="message-promo"></p>
-  
 
   <h3>Résumé</h3>
   <p>Sous-total : <span id="sous-total">0</span> FCFA</p>

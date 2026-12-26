@@ -1,5 +1,12 @@
 import type { LignePanier, Produit } from "./types";
 
+export interface Resume {
+  sousTotal: number;
+  remise: number;
+  livraison: number;
+  total: number;
+}
+
 export function quantiteDans(panier: LignePanier[], idProduit: number): number {
   const ligne = panier.find((l) => l.produit.id === idProduit);
   return ligne ? ligne.quantite : 0;
@@ -12,8 +19,9 @@ export function ajouterAuPanier(panier: LignePanier[], produit: Produit): LigneP
   }
   const ligne = panier.find((l) => l.produit.id === produit.id);
   if (ligne) {
-    ligne.quantite += 1;
-    return [...panier];
+    return panier.map((l) =>
+      l.produit.id === produit.id ? { ...l, quantite: l.quantite + 1 } : l
+    );
   }
   return [...panier, { produit, quantite: 1 }];
 }
@@ -29,6 +37,7 @@ export function changerQuantite(panier: LignePanier[], idProduit: number, ecart:
     })
     .filter((ligne) => ligne.quantite > 0);
 }
+
 export const CODE_PROMO = "TERANGA10";
 export const SEUIL_LIVRAISON_OFFERTE = 30000;
 export const FRAIS_LIVRAISON = 2000;
